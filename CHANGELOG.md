@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to this project are documented here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Planned
+
+- One-page PDF version of the checklist.
+- `latexmk` example project.
+- Venue-specific profiles.
+- Automated PDF compliance script.
+
+## [1.1.0] - 2026-11-27
+
+### Added
+
+- Repository banner and social preview assets.
+- `docs/CHECKLIST.md`: printable one-page checklist.
+- `docs/LATEX_RECIPES.md`: expanded snippets with explanations.
+- `docs/FAILURE_MODES.md`: symptom → cause → fix table.
+- `examples/before-after.md`: five representative layout defects and fixes.
+- `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CITATION.cff`.
+- Issue templates and a Markdown lint workflow.
+
+### Changed
+
+- Rewrote `README.md` with badges, quick start, documentation index, and roadmap.
+- Reframed the guide as venue-neutral and impersonal.
+
+## [1.0.0] - 2026-11-27
+
+### Added
+
+- Initial `SKILL.md` with structure, experiment, figure, table, equation, reference, LaTeX, PDF, page-budget, submission, and final-check sections.
+- MIT license.

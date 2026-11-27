@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this guide, please cite the repository."
+title: "EI Conference Paper Submission Guide"
+abstract: "A reusable checklist skill for EI-indexed, IEEE-style two-column conference papers, covering structure, experiments, figures, tables, equations, references, LaTeX recipes, PDF compliance, page budget, and submission workflow."
+type: software
+authors:
+  - name: "EI Conference Paper Guide contributors"
+version: "1.1.0"
+date-released: "2026-11-27"
+license: MIT
+repository-code: "https://github.com/<your-user>/ei-conference-paper-guide"
+keywords:
+  - conference paper
+  - IEEEtran
+  - EI indexed
+  - camera-ready
+  - LaTeX
+  - checklist
