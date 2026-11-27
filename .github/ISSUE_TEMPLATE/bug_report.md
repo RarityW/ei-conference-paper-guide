@@ -16,7 +16,7 @@ labels: bug
 ## Context
 
 - Format: LaTeX (IEEEtran) / Word / other
-- Section of `SKILL.md`: 
+- Section of `SKILL.md`:
 - Minimal snippet or screenshot (no personal data):
 
 ```latex

@@ -4,8 +4,7 @@ Each example shows what the defect looks like, why it happens, and the minimal c
 
 ## 1. A paragraph split by a floating figure
 
-**Before**
-
+### Before
 ```text
 ... the best accuracy, 88.02 ± 1.02% top-1 with        [Figure 1]
                                                        [Figure 2]
@@ -14,8 +13,7 @@ Each example shows what the defect looks like, why it happens, and the minimal c
 
 The heading and two lines sit at the bottom of a column; the rest continues after two floats at the top of the next column.
 
-**Fix**
-
+### Fix
 ```latex
 \needspace{7\baselineskip}
 \subsection{Main Results}
@@ -25,15 +23,13 @@ The heading moves to the next column together with its paragraph.
 
 ## 2. One word alone on the last line
 
-**Before**
-
+### Before
 ```text
 ... and beyond 25% the curves stay within noise
 (Fig. 2).
 ```
 
-**Fix**
-
+### Fix
 Reword to shorten by a few words:
 
 ```latex
@@ -45,24 +41,21 @@ If rewording is not enough, add `\looseness=-1` before the paragraph.
 
 ## 3. Table with wide side margins
 
-**Before**
-
+### Before
 ```latex
 \begin{tabular}{llccc}
 ```
 
 The table occupies about 60% of the column and leaves equal white margins on both sides.
 
-**Fix**
-
+### Fix
 ```latex
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llccc@{}}
 ```
 
 ## 4. Table note centered line by line
 
-**Before**
-
+### Before
 ```text
         Random five-fold is the conventional protocol;
       group-aware five-fold controls leakage; ten-fold
@@ -71,8 +64,7 @@ The table occupies about 60% of the column and leaves equal white margins on bot
 
 The note inherits `\centering` from the table environment.
 
-**Fix**
-
+### Fix
 ```latex
 \parbox{\columnwidth}{\footnotesize\raggedright
 Random five-fold is the conventional protocol; ...\par}
@@ -80,8 +72,7 @@ Random five-fold is the conventional protocol; ...\par}
 
 ## 5. References above the heading
 
-**Before**
-
+### Before
 ```text
 [10] ...                    REFERENCES
 [11] ...                    [1] ...
@@ -90,8 +81,7 @@ Random five-fold is the conventional protocol; ...\par}
 
 The bibliography flows from the left column into the right column while the heading sits in the middle of the left column.
 
-**Fix**
-
+### Fix
 - Declare all floats before the conclusion.
 - Keep the heading at the top of a column.
 - Re-check the reading order: heading → [1] → [2] → … → [n].
