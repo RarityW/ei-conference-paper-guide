@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Venue-specific profiles.
 - Automated PDF compliance script.
 
+## [1.2.0] - 2026-11-27
+
+### Added
+
+- 简体中文版本：`README.zh-CN.md`。
+- 中文文档：`docs/zh-CN/CHECKLIST.md`、`docs/zh-CN/LATEX_RECIPES.md`、`docs/zh-CN/FAILURE_MODES.md`。
+- 中英文 README 顶部语言切换。
+
 ## [1.1.0] - 2026-11-27
 
 ### Added
