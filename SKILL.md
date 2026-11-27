@@ -2,7 +2,7 @@
 name: ei-conference-paper-guide
 description: "Reusable production and submission guide for EI-indexed IEEE-style conference papers. Covers paper typing, structure, abstract and contribution phrasing, experiment and statistics reporting, figure/table/caption layout, equation symbols, reference ordering, LaTeX (IEEEtran) recipes, PDF compliance (Type3 fonts, metadata), page-budget strategy, camera-ready and registration workflow, and a final 30-minute pre-submission checklist. Triggers on: EI conference paper, IEEE conference paper, camera-ready preparation, conference submission checklist, LaTeX two-column formatting, page limit, figure and table layout, reference format, PDF compliance, 投稿前检查, EI会议论文, 会议论文排版, 页数控制."
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   last_updated: "2026-11-27"
   status: active
   task_type: open-ended
