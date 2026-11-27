@@ -1,0 +1,16 @@
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+
+# Archives
+*.zip
+*.7z
+
+# Temporary
+*.tmp
+~$*
