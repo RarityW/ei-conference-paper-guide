@@ -11,7 +11,7 @@
 From structure and statistics to LaTeX layout, PDF compliance, page budget, and camera-ready submission.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.2.0-4C8DFF.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.3.0-4C8DFF.svg)](CHANGELOG.md)
 [![Format](https://img.shields.io/badge/format-IEEEtran-0B1F3A.svg)](docs/LATEX_RECIPES.md)
 [![PRs](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 

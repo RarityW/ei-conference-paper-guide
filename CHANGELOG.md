@@ -14,6 +14,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Venue-specific profiles.
 - Automated PDF compliance script.
 
+## [1.3.0] - 2026-11-28
+
+### Added
+
+- Prose-style checks (section 2.9): semicolon and colon counting, no number dumps, passive voice where appropriate, no stacked parallel clauses, and a pre-submission audit for `;` and numeral-heavy sentences.
+- Last-page balancing (section 8.8): bibliography length, column fill order, `\balance` trade-offs, and post-move checks.
+- Consistency audit after every experiment update: figures generated from the same data file as tables, retired-value grep, label unification, ratio re-derivation, quantity-claim arithmetic, model-name casing, and float/citation resolution.
+- Figure-swap rule: match the printed height of the replacement figure to keep downstream page breaks stable.
+- IEEEtran class pitfalls: `\newpage` acts as a column break in two-column mode; `\thanks{}` can be silently dropped in `conference` mode.
+
 ## [1.2.0] - 2026-11-27
 
 ### Added

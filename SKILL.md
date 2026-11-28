@@ -1,9 +1,9 @@
 ---
 name: ei-conference-paper-guide
-description: "Reusable production and submission guide for EI-indexed IEEE-style conference papers. Covers paper typing, structure, abstract and contribution phrasing, experiment and statistics reporting, figure/table/caption layout, equation symbols, reference ordering, LaTeX (IEEEtran) recipes, PDF compliance (Type3 fonts, metadata), page-budget strategy, camera-ready and registration workflow, and a final 30-minute pre-submission checklist. Triggers on: EI conference paper, IEEE conference paper, camera-ready preparation, conference submission checklist, LaTeX two-column formatting, page limit, figure and table layout, reference format, PDF compliance, 投稿前检查, EI会议论文, 会议论文排版, 页数控制."
+description: "Reusable production and submission guide for EI-indexed IEEE-style conference papers. Covers paper typing, structure, abstract and contribution phrasing, prose style (removing template voice: semicolons, number dumps, passive voice), experiment and statistics reporting, figure/table/caption layout, float-versus-column rules that keep paragraphs intact, equation symbols, reference ordering and last-page balancing, LaTeX (IEEEtran) recipes including known class pitfalls, figure/table/text consistency auditing, PDF compliance (Type3 fonts, metadata), page-budget strategy, camera-ready and registration workflow, and a final 30-minute pre-submission checklist. Triggers on: EI conference paper, IEEE conference paper, camera-ready preparation, conference submission checklist, LaTeX two-column formatting, page limit, figure and table layout, reference format, PDF compliance, float placement, column balancing, prose style, 投稿前检查, EI会议论文, 会议论文排版, 页数控制, 图表位置, 分栏, 去AI味."
 metadata:
-  version: "1.2.0"
-  last_updated: "2026-11-27"
+  version: "1.3.0"
+  last_updated: "2026-11-28"
   status: active
   task_type: open-ended
   related_skills:
@@ -98,6 +98,17 @@ Use this skill when a task involves any of the following:
 - No new data, no new citations, no new claims.
 - Keep it shorter than the abstract's result portion.
 
+### 2.9 Prose style (remove the template voice)
+
+Machine-written prose has a recognisable fingerprint. Run these checks on the final draft.
+
+1. **Count the semicolons and colons.** Body text with more than about three semicolons reads as generated. Split the sentence instead of appending a clause: `...probabilities; a frame below the threshold is not labelled` becomes `...probabilities. Frames below the threshold are not labelled.`
+2. **Do not dump numbers into a sentence.** `precision 0.672, recall 0.539, IoU 0.764, against 0.91--0.98 elsewhere` becomes `precision and recall fall sharply, while the other groups stay above 0.96`. Exact values belong in the table; the sentence carries direction and magnitude.
+3. **Prefer passive constructions where the agent is obvious.** `was measured`, `is performed with`, `are excluded` read more like a paper and less like a report.
+4. **Keep only decision-relevant numbers in the abstract, introduction, and conclusion**; move the rest into tables.
+5. **Do not stack three parallel clauses with commas.** Three findings in one sentence is the most common template tell; give each a sentence.
+6. **Audit before submission**: search the PDF text for `;` and for sentences containing four or more numerals.
+
 ## 3. Experimental reporting standards
 
 1. Report mean ± standard deviation across folds or seeds.
@@ -189,9 +200,11 @@ Symbols are defined as ...\par}
 ```latex
 \usepackage{needspace}
 ...
-\needspace{7\baselineskip}
+\needspace{9\baselineskip}   % must cover heading + the lines of its first paragraph
 \subsection{Main Results}
 ```
+
+The number is not a constant: it must be at least the height of what you are protecting. A value that is too small has no effect at all; see §8.7 for how to choose it.
 
 ### 8.6 PDF metadata
 
@@ -206,17 +219,30 @@ Symbols are defined as ...\par}
 
 ### 8.7 Float placement rules
 
+**The one inviolable rule**: a float may break a column or a page, but it must never sit *between the start of a paragraph and its continuation*. A reader who has to jump over a table to finish a sentence will report a layout defect. Splitting a paragraph at a column boundary with no float in between is normal typography and is fine.
+
 - Declare figures/tables before the conclusion so all floats appear before it.
-- Avoid `\newpage` before a section in two-column mode; it can truncate a column and create large blank areas.
+- **Declare each float immediately before a `\section` / `\subsection` heading.** The float then lands at a column top and the text after it starts a new heading, not a dangling half-sentence.
+- **`\newpage` in IEEEtran two-column mode is a COLUMN break, not a page break.** The class documents it as the way to balance the last page's columns. Use `\newpage` immediately before `\begin{thebibliography}` to force the REFERENCES heading onto the top of the second column instead of stranding it at the bottom of the first.
+- **`\needspace{N}` must be at least the height of the material being protected.** Guarding a 9-line paragraph with `\needspace{5}` does nothing: the check passes, then the paragraph still overflows. Measure the paragraph in `\baselineskip` units and use that number; too large a value pushes the whole block to the next column and can add a page.
+- **A pending `figure*` forces an early column break.** If a page ends with an unexplained half-column of white, look for a `figure*` that is waiting for a page top. Converting it to a single-column `figure` removes the constraint.
 - Avoid `\FloatBarrier` immediately before the conclusion unless the page budget is known; it often pushes floats to the next page.
 - If a paragraph ends with one or two words, adjust wording or add `\looseness=-1` to the paragraph.
 - If a figure interrupts a section, move it to the top or bottom of a column rather than the middle of the text flow.
 
-### 8.8 Figure sizing
+### 8.8 Getting the last page right
+
+1. The bibliography must be long enough to fill a column but short enough to fit one: entries cost roughly four lines each, so a column holds about 12–13. Count before cutting text, and prefer dropping the weakest reference over shrinking the font.
+2. The left column must be *full* before the REFERENCES heading can start at the right column top. If it ends short, either lengthen the preceding section or use the `\newpage` trick above.
+3. `\balance` equalises the two columns of the final page but will pull body text around to do it, which can create odd mid-column breaks. Remove it if the columns already fit; keep it if they do not.
+4. After moving the bibliography, re-check that no conclusion paragraph was pulled across the break.
+
+### 8.9 Figure sizing
 
 - Single-column figure: `width=\columnwidth` is the readable maximum.
 - Full-width figure: `figure*` with `width=\textwidth`; expect it to consume roughly a quarter to a third of a page.
 - Dense multi-panel figures: a 3×2 grid at column width is usually more legible than a 2×3 grid at the same width.
+- **Swapping a figure changes the page break.** When replacing figure X with a taller/shorter one, size the new one so its printed height matches the old one (`new_width = old_width × new_aspect⁻¹ × old_aspect`). Matching the height keeps every downstream break where it was; otherwise expect to re-balance two or three pages.
 
 ## 9. PDF compliance
 
@@ -240,6 +266,18 @@ matplotlib.rcParams["pdf.fonttype"] = 42
 matplotlib.rcParams["ps.fonttype"] = 42
 ```
 
+### Consistency audit (run after every experiment update)
+
+Numbers live in four places: the abstract, the body, the tables, and the figures. Updating one and not the others is the single most common near-final defect, and it is the first thing a careful reviewer checks.
+
+1. **Generate every figure that plots a quantity from the same file that the table uses.** A figure script that hard-codes values will silently go stale; read the JSON/CSV and print the computed mean so the terminal shows what the figure will draw.
+2. **After any change to a table, regenerate the figures and re-grep the PDF text for the retired values.** Example: `pdftotext paper.pdf - | grep -c '0.792'` must return zero once that number has been superseded.
+3. **Unify the naming in three places**: table row labels, figure axis tick labels, and body text. `auto + QC, retrained` in the table and `self-train` on the figure axis is a defect even though both are individually correct.
+4. **Re-derive every ratio you state in words.** "Recovers about a third of it" must satisfy `(baseline − row) / (baseline − worst)`; it is easy to invert the numerator and the direction of a ratio without noticing.
+5. **Check quantity claims against the arithmetic**, not just against memory: "two orders of magnitude" for 7,725 vs 169 is wrong (×46 ≈ 1.7 orders).
+6. **Check casing of model names once with a grep** (`ViT-B` vs `VIT-B`), including inside generated table files, not only the main source.
+7. **Verify every float is cited and every citation resolves**; a float added late often has no `\ref`.
+
 ## 10. Page-budget playbook
 
 1. Count before cutting: body text, figures, tables, references.
@@ -248,6 +286,17 @@ matplotlib.rcParams["ps.fonttype"] = 42
 4. For a 4-page target, a full-width table costs about 0.3 page, a column-width figure about 0.2 page.
 5. If 4 pages cannot be reached without shrinking figures below 0.8 column width, present the choice: 5 pages with extra-page fee, or a content cut. Do not silently shrink figures.
 6. After any layout change, re-verify: page count, float order, reference order, column balance.
+
+**Fix structure, not word count.** Trimming two lines to make a paragraph fit is a one-shot repair: the next added reference or corrected number breaks it again, and you will be trimming a third time. Work through the levers in this order:
+
+1. move the float declaration to a section boundary (changes where the break falls, not how much text there is);
+2. resize the float to change the space it consumes;
+3. split or merge paragraphs so the break lands on a paragraph boundary;
+4. only then touch the text, and re-verify the page count immediately.
+
+**A gap and a cut are usually the same coin.** If a column ends short, the alternative is normally to let the next paragraph straddle a float — decide with the author which is worse, and say so explicitly instead of silently choosing. Filling a gap with new sentences is legitimate only when the gap has been measured (a 10 pt column line holds about 48 characters); an over-long filler spills one line onto the next page and creates an orphan that is worse than the gap.
+
+**Filler must be substantive.** Text added to fill space should carry information a reader would miss — a definition, a protocol detail, a scope statement — never a restatement of the caption.
 
 ## 11. Submission and registration workflow
 
@@ -273,6 +322,12 @@ matplotlib.rcParams["ps.fonttype"] = 42
 - [ ] Author list and affiliations match the submission system.
 - [ ] Word file opens and matches the PDF.
 - [ ] File names contain no `_v2`, `_final`, `_check` suffixes.
+- [ ] No paragraph is interrupted by a float (§8.7); check the last line of each column against the first line of the next.
+- [ ] No retired number survives in the PDF text; each superseded value returns zero hits (§9 consistency audit).
+- [ ] Table row labels, figure axis labels, and body wording use the same term (§9 consistency audit).
+- [ ] Every ratio stated in words re-derives from the table (§9 consistency audit).
+- [ ] Semicolon count in the body is low and no sentence carries four or more numerals (§2.9).
+- [ ] Open the PDF in a viewer and look at each figure at 100 %: no missing render, no bitmap-fallback labels (§13).
 
 ## 13. Common failure modes
 
@@ -288,6 +343,14 @@ matplotlib.rcParams["ps.fonttype"] = 42
 | References appear above the heading | Bibliography flows into the other column | Force heading to column top; reorder floats |
 | PDF rejected for fonts | Type3 font from matplotlib | Re-export with `pdf.fonttype=42` |
 | Extra page charge | 5 pages instead of 4 | Apply page-budget playbook before submission |
+| A paragraph continues *below* a table at the top of the next column | Float landed at a column top while a paragraph was straddling the break | Declare the float before the nearest heading, or split the paragraph; see §8.7 |
+| `\needspace` had no effect | N smaller than the height of the protected block | Measure the block in `\baselineskip` and raise N |
+| Adding `\needspace` cost a whole extra page | N so large that the block always moves | Lower N, or accept a bottom gap instead |
+| Funding footnote missing from the PDF, no compile error | `\thanks{}` is silently dropped in IEEEtran `conference` mode | Use an unnumbered footnote after `\maketitle`; see §8.4 |
+| Stray `texs896` / `\times` printed literally in the PDF | A scripted edit wrote `\\times` instead of `\times` | Grep the PDF text for a literal backslash after any scripted source edit |
+| In-figure labels rendered as tiny dots | Figure script hard-codes a Windows font path that does not exist on Linux; PIL falls back to a bitmap font | Resolve the font from a candidate list, print the path used, and inspect the render |
+| Figure and table disagree on the same quantity | Figure built from hard-coded numbers instead of the results file | Regenerate the figure from the same source as the table; see §9 consistency audit |
+| A scripted edit deleted a whole section | Multi-line regex spanned from one `\begin{...}` to a distant `\label` | Anchor edits on short unique phrases; keep a known-good copy; re-count sections, figures and tables after every scripted edit |
 
 ## 14. Wording guidelines
 
