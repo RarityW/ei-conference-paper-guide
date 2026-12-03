@@ -5,8 +5,8 @@ abstract: "A reusable checklist skill for EI-indexed, IEEE-style two-column conf
 type: software
 authors:
   - name: "EI Conference Paper Guide contributors"
-version: "1.3.0"
-date-released: "2026-11-27"
+version: "1.4.0"
+date-released: "2026-12-03"
 license: MIT
 repository-code: "https://github.com/RarityW/ei-conference-paper-guide"
 keywords:

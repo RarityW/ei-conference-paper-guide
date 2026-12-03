@@ -1,9 +1,9 @@
 ---
 name: ei-conference-paper-guide
-description: "Reusable production and submission guide for EI-indexed IEEE-style conference papers. Covers paper typing, structure, abstract and contribution phrasing, prose style (removing template voice: semicolons, number dumps, passive voice), experiment and statistics reporting, figure/table/caption layout, float-versus-column rules that keep paragraphs intact, equation symbols, reference ordering and last-page balancing, LaTeX (IEEEtran) recipes including known class pitfalls, figure/table/text consistency auditing, PDF compliance (Type3 fonts, metadata), page-budget strategy, camera-ready and registration workflow, and a final 30-minute pre-submission checklist. Triggers on: EI conference paper, IEEE conference paper, camera-ready preparation, conference submission checklist, LaTeX two-column formatting, page limit, figure and table layout, reference format, PDF compliance, float placement, column balancing, prose style, 投稿前检查, EI会议论文, 会议论文排版, 页数控制, 图表位置, 分栏, 去AI味."
+description: "Reusable production and submission guide for EI-indexed IEEE-style conference papers: structure, abstract and contribution phrasing, prose style, experiment and statistics reporting, figure/table/caption layout, float rules that keep paragraphs intact, equation symbols, reference ordering and last-page balancing, IEEEtran recipes and pitfalls, figure/table/text consistency, PDF compliance, page budget, dataset shortcut audits, Word companion and anonymised copy, submission workflow, and a final checklist. Triggers on: EI conference paper, IEEE conference paper, camera-ready, LaTeX two-column, page limit, figure/table layout, references, PDF compliance, float placement, prose style, dataset leakage, Word version, blind submission, 投稿前检查, EI会议论文, 会议论文排版, 页数控制, 图表位置, 去AI味, 盲审稿."
 metadata:
-  version: "1.3.0"
-  last_updated: "2026-11-28"
+  version: "1.4.0"
+  last_updated: "2026-12-03"
   status: active
   task_type: open-ended
   related_skills:
@@ -229,12 +229,16 @@ The number is not a constant: it must be at least the height of what you are pro
 - Avoid `\FloatBarrier` immediately before the conclusion unless the page budget is known; it often pushes floats to the next page.
 - If a paragraph ends with one or two words, adjust wording or add `\looseness=-1` to the paragraph.
 - If a figure interrupts a section, move it to the top or bottom of a column rather than the middle of the text flow.
+- **`\columnbreak` is undefined in IEEEtran.** In two-column mode `\newpage` performs the column break; writing `\columnbreak` raises `Undefined control sequence` and is silently ignored otherwise.
+- **`\enlargethispage{N\baselineskip}` is load-bearing.** It is what lets the last few lines of a page fit. Removing it re-flows the page and can add a whole extra page, so treat a page height change and a float re-placement as one coupled decision, never as two independent tweaks.
+- **Measure before you move anything.** `pdftotext -bbox` reports every word's box; take `max(yMax)` over words with `xMin < 306` for the left column and `xMin >= 306` for the right. A 30 pt difference is three lines. Decide whether that is a gap to accept or to fill *before* editing LaTeX, and quote the measured numbers when reporting back — "the left column is three lines lower" beats "it looks unbalanced".
+- **Float declaration order is figure numbering.** Swapping two `figure*` blocks renumbers them, so a figure first cited in the Introduction can end up as Fig. 2 while Fig. 1 is introduced a page later. IEEE requires numbering by first citation; after any swap, diff the order of `\ref{fig:...}` against the declaration order.
 
 ### 8.8 Getting the last page right
 
 1. The bibliography must be long enough to fill a column but short enough to fit one: entries cost roughly four lines each, so a column holds about 12–13. Count before cutting text, and prefer dropping the weakest reference over shrinking the font.
 2. The left column must be *full* before the REFERENCES heading can start at the right column top. If it ends short, either lengthen the preceding section or use the `\newpage` trick above.
-3. `\balance` equalises the two columns of the final page but will pull body text around to do it, which can create odd mid-column breaks. Remove it if the columns already fit; keep it if they do not.
+3. `\balance` equalises the two columns of the final page but will pull body text around to do it, which can create odd mid-column breaks. Remove it if the columns already fit; keep it if they do not. In IEEEtran, `\balance` frequently has no effect at all inside `thebibliography`; the class-native lever is `\IEEEtriggeratref{N}` placed right after `\begin{thebibliography}`, which forces the column break at reference N. Move N by one and the two columns converge.
 4. After moving the bibliography, re-check that no conclusion paragraph was pulled across the break.
 
 ### 8.9 Figure sizing
@@ -243,6 +247,41 @@ The number is not a constant: it must be at least the height of what you are pro
 - Full-width figure: `figure*` with `width=\textwidth`; expect it to consume roughly a quarter to a third of a page.
 - Dense multi-panel figures: a 3×2 grid at column width is usually more legible than a 2×3 grid at the same width.
 - **Swapping a figure changes the page break.** When replacing figure X with a taller/shorter one, size the new one so its printed height matches the old one (`new_width = old_width × new_aspect⁻¹ × old_aspect`). Matching the height keeps every downstream break where it was; otherwise expect to re-balance two or three pages.
+
+### 8.10 Word companion from the same source
+
+Conferences that accept "PDF + Word" want two renderings of one manuscript, not two manuscripts. Generate the DOCX with a maintained conversion script (for example, pandoc for the body and python-docx for post-processing) and keep that script in the repository, so a later text fix propagates to both files.
+
+Known conversion defects, all observed in practice:
+
+| LaTeX | Appears in Word as | Fix |
+|---|---|---|
+| `9{,}257` | `9{,}257` | replace `{,}` with `,` |
+| `$2\times10^{-4}$` | `2×10^{-4}` | map superscript digits to `⁻⁴` etc. |
+| `\textsuperscript{1,\dag}` | literal text | emit a run with `font.superscript = True`; map `\dag` to `†` |
+| `\label{sec:...}` | literal text | strip `\label{...}` in the text pass |
+| `\url{...}` | `\url{...}` | unwrap to its argument |
+| `\looseness=-1` | `=1` in the body | strip the whole `\looseness=-?\d+`, braces included |
+| `I.~A.` | `I.~A.` | map `~` to a space |
+| table header | missing | the header lives between `\toprule` and the first `\midrule` |
+| `total` row | missing | a row that starts with `\midrule` is dropped by a naive parser |
+| two-line header | two rows | merge the continuation row when its first cell is empty |
+
+- Word only hyphenates justified text if `w:autoHyphenation` is set **and** the viewer has an English dictionary. A LibreOffice or WPS preview without one shows wide gaps that Word itself does not produce; say so rather than switching the body to ragged-right.
+- Match the research group's existing Word conventions (centred section headings, first-line indent, `Equal contribution: X and Y.` rather than a dagger) instead of inventing a third style. Obtain an accepted DOCX from the same venue or group and copy its layout.
+
+### 8.11 Anonymised copy
+
+If the call for papers says double-blind, keep two sources: `main.tex` and `main_blind.tex`, identical except the author block. Anonymising the page is not enough:
+
+1. replace `\author{...}` with a placeholder block;
+2. set `pdfauthor={}` in `\hypersetup` — the PDF metadata still carries the real names otherwise;
+3. grep the extracted text for the affiliation and the email before uploading;
+4. confirm with `pdfinfo file.pdf` that `Author:` is empty;
+5. inspect the XMP metadata and embedded images: `exiftool file.pdf | grep -i author`, and strip EXIF from figures before they are included;
+6. remove or anonymise funding acknowledgements that name an institution.
+
+Anonymity rules vary between the English policy page and the Chinese call for papers; when they conflict, follow the submission system and ask the secretariat. Note both readings in the package README.
 
 ## 9. PDF compliance
 
@@ -277,6 +316,9 @@ Numbers live in four places: the abstract, the body, the tables, and the figures
 5. **Check quantity claims against the arithmetic**, not just against memory: "two orders of magnitude" for 7,725 vs 169 is wrong (×46 ≈ 1.7 orders).
 6. **Check casing of model names once with a grep** (`ViT-B` vs `VIT-B`), including inside generated table files, not only the main source.
 7. **Verify every float is cited and every citation resolves**; a float added late often has no `\ref`.
+8. **Check citation order programmatically.** Extract `[n]` from the body text before REFERENCES, dedupe preserving first appearance, and assert the result equals `sorted(...)`. A rewrite such as "screening [7], detection [5], [6]" is well-formed English but puts [7] before [5] and breaks IEEE numbering; reorder the sentence rather than renumbering twelve entries.
+9. **Check rounding chains.** If the table computes a gap from unrounded means (Gap = −0.104) while the displayed means round to values that subtract to −0.105, every sentence must quote the table's number. Decide once, then grep the PDF for both spellings; a reviewer will find the mismatch even when the difference is 0.1 of a point.
+10. **Re-read the reviewer's claims against a 300 dpi crop before editing.** In practice, roughly a third of "missing period / missing symbol / wrong casing" reports turn out to be text-extraction artefacts of the small-caps or `\footnotesize` rendering. Crop the region with `pdftoppm -r 300 -x -y -W -H`, look at it, and answer with the evidence.
 
 ## 10. Page-budget playbook
 
@@ -307,6 +349,9 @@ Numbers live in four places: the abstract, the body, the tables, and the figures
 5. Presentation type (oral / poster / listener) is a registration choice, not a lottery; choose according to the accepted paper and the organizing committee's instruction.
 6. Publication fee and attendance fee may be separate payments; confirm the payment entry with the secretariat before paying.
 7. Keep registration receipts, paper number, and acceptance email in one folder.
+8. **Co-first authorship is a footnote, not a field.** Mark both authors with a dagger in the byline and add `†These authors contributed equally to this work.` IEEE proceedings do not record co-first status in the metadata, so the footnote is the only evidence on the paper; institutional recognition usually also needs a signed statement from the corresponding author. Say this plainly instead of letting the author assume the metadata will show it.
+9. **Prepare the submission-form block once.** Forms ask for fields that do not exist in the paper: a plain-text title, keywords, the abstract without the `Abstract—` prefix, research area, job title, phone, WeChat, and "how did you learn about the conference". Keep them in one copyable block, and mark the fields only the author can fill rather than inventing plausible values.
+10. **The Word upload is usually a separate required slot.** Upload the DOCX (or a zipped `source/`) even when the PDF is authoritative, and check the two files carry the same numbers.
 
 ## 12. Final 30-minute checklist
 
@@ -328,6 +373,12 @@ Numbers live in four places: the abstract, the body, the tables, and the figures
 - [ ] Every ratio stated in words re-derives from the table (§9 consistency audit).
 - [ ] Semicolon count in the body is low and no sentence carries four or more numerals (§2.9).
 - [ ] Open the PDF in a viewer and look at each figure at 100 %: no missing render, no bitmap-fallback labels (§13).
+- [ ] Word version matches the PDF (§8.10).
+- [ ] Blind version has empty `Author` metadata and no affiliation or email in the text (§8.11).
+- [ ] Dataset shortcut audit completed; suspicious metrics have an ablation or confound note (§15).
+- [ ] First-citation order of references is strictly increasing 1..N (§9, item 8).
+- [ ] Every quantity that appears in both a table and a sentence uses the table's value, including rounding (§9, item 9).
+- [ ] If the venue is double-blind: `pdfinfo` shows an empty `Author:`, and no affiliation or email survives in the extracted text (§8.11).
 
 ## 13. Common failure modes
 
@@ -351,6 +402,10 @@ Numbers live in four places: the abstract, the body, the tables, and the figures
 | In-figure labels rendered as tiny dots | Figure script hard-codes a Windows font path that does not exist on Linux; PIL falls back to a bitmap font | Resolve the font from a candidate list, print the path used, and inspect the render |
 | Figure and table disagree on the same quantity | Figure built from hard-coded numbers instead of the results file | Regenerate the figure from the same source as the table; see §9 consistency audit |
 | A scripted edit deleted a whole section | Multi-line regex spanned from one `\begin{...}` to a distant `\label` | Anchor edits on short unique phrases; keep a known-good copy; re-count sections, figures and tables after every scripted edit |
+| Removing `\enlargethispage` added a whole page | The page height and the float positions were coupled | Change them together; measure the column bottoms before and after (§8.7) |
+| Two "different" seeds produced identical metrics | A shared config dict was mutated by concurrent training threads, so both runs used the same seed | Give every job its own config object; read the recorded seed back from `args.yaml` and assert the three values differ |
+| An idempotent script reused a stale label directory | The script skipped rebuilding because the directory existed, so old labels fed a new evaluation | Move stale artefacts aside before a rerun; print the provenance (directory mtime or a hash) with every metric |
+| A suspiciously high metric survived three reviews | The annotation was burned into the image pixels and the model was reading it | Run the dataset integrity audit (§15) before defending the number |
 
 ## 14. Wording guidelines
 
@@ -360,6 +415,22 @@ Numbers live in four places: the abstract, the body, the tables, and the figures
 - Prefer concrete verbs: audit, quantify, cross, compare, report.
 - Keep one term per concept; do not alternate synonyms for the same module or metric.
 - Do not describe a standard architecture as if it were a new contribution; distinguish "used" from "proposed".
+- When a review asks for softer wording, replace the judgement with the observation behind it: "cannot be attributed to seed variation" → report the mean and the standard deviation; "class-dependent rather than scene-dependent" → "class and scene effects cannot be separated in this dataset"; "their gain is a lower bound" → delete the inference. Never keep the strong claim and merely hedge its verb.
+- Name every comparison's baseline explicitly. "ten points worse" is ambiguous; "10.4 points below the reference, that is 7.8 below the detector-label baseline" is not.
+
+## 15. Dataset shortcut audit (annotation leakage)
+
+This audit applies when labels or annotations may be burned into the image pixels: detection, segmentation, OCR, and some classification exports. It is not a general data-quality checklist.
+
+A metric that looks too good — matched IoU 0.98, image-level AUC 0.997 — is either a real property of the data or a shortcut. Run this audit **before** defending the number to a reviewer.
+
+1. **Look at the images, not just the labels.** Open a handful of frames at full size. Datasets exported from an annotation or QC tool sometimes have the boxes and confidences *drawn into the JPEG*. The giveaway is a near-pure overlay colour: mask pixels with, say, `r<70 & g>190 & b<70` and report the fraction. Use a strict threshold — saturated vegetation fails it, a drawn (0,255,0) line passes.
+2. **Quantify the contamination per batch.** Group by filename prefix and compute the fraction of frames with overlay pixels. Corruption is usually per export batch (`*_YOLO_QC_*_passed`), not uniform, which also tells you which class is clean.
+3. **Run the same-image ablation.** Take 25–40 contaminated frames, mask the overlay, dilate by 5 px, `cv2.inpaint(..., INPAINT_TELEA)`, and rerun the model. On the original frames the model scores IoU ≈ 0.97; on the repaired frames it should hold that score if it is detecting objects. A collapse to ≈ 0.02 means it was reading the drawing.
+4. **Check for a confound before believing the gap.** If only one class came from a clean export, the "clean vs contaminated" comparison is also a "hard class vs easy class" comparison. Report the confound instead of the gap.
+5. **Repair, then re-verify the repair.** Rebuild the dataset from the same manifest and split, retrain and rerun everything. Then test the repaired data for a *new* shortcut: apply the same inpainting smear to clean frames and confirm the IoU does not rise. If it does not, the repaired numbers are earned.
+6. **Report the repair in the paper.** The absolute numbers move (in one observed case, reference mAP50-95 went 0.843 → 0.690); the qualitative conclusions usually survive and often strengthen. State which version the reported numbers come from, and keep the evidence in the submission package.
+7. **Never round a suspicious number downward.** If a value survives this audit, defend it with the ablation and the confidence interval. Adjusting it to look plausible is fabrication, and it is the one error a reviewer can verify from the released data.
 
 ## Appendix: reusable preamble block
 

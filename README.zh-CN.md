@@ -9,7 +9,7 @@
 从论文结构、统计报告，到 LaTeX 排版、PDF 合规、页数预算与 camera-ready 提交，逐项检查。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.3.0-4C8DFF.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.4.0-4C8DFF.svg)](CHANGELOG.md)
 [![Format](https://img.shields.io/badge/format-IEEEtran-0B1F3A.svg)](docs/zh-CN/LATEX_RECIPES.md)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [快速开始](#快速开始) · [内容一览](#内容一览) · [示例](examples/before-after.md)

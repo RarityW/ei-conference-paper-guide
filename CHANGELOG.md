@@ -14,6 +14,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Venue-specific profiles.
 - Automated PDF compliance script.
 
+## [1.4.0] - 2026-12-03
+
+### Added
+
+- Word companion generated from the same LaTeX source (section 8.10), with a table of common conversion defects.
+- Anonymised copy workflow (section 8.11): separate author block, empty PDF author metadata, affiliation and email grep, XMP/EXIF checks, and funding-acknowledgement removal.
+- Dataset shortcut audit (section 15): burned-in annotation detection, per-batch contamination counts, same-image ablation, confound reporting, repaired-data verification, and research-integrity rules.
+- Expanded float rules (section 8.7), last-page balancing (8.8), consistency audit (section 9), page-budget levers (10), failure modes (13), and final checklist (12).
+
+### Changed
+
+- Trimmed the skill description to a core trigger set.
+- Clarified that the DOCX is produced by a maintained conversion script (pandoc + post-processing), not `python-docx` alone.
+- Scoped the dataset audit to annotation-leakage cases and softened example numbers to "one observed case".
+
 ## [1.3.0] - 2026-11-28
 
 ### Added
